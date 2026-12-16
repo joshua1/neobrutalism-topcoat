@@ -1,6 +1,9 @@
 /target
 .vercel
-.env*
+# Local env files: varlock reads .env.schema (committed) and these (secrets,
+# personal overrides). The Vercel CLI writes its OIDC token to .env.local.
+.env.local
+.env.*.local
 .DS_Store
 
 # Personal notes

@@ -125,7 +125,8 @@ neobrutalism` updates one (and discards your local edits to it).
 `site/` documents every component with live previews, their source, and the
 install command, generated from the Octane docs (`src/markdown/components` in
 a [neobrutalism-octane](https://github.com/joshua1/neobrutalism-octane)
-checkout next to this one, or wherever `NEOBRUTALISM_OCTANE` points).
+checkout next to this one, or wherever `NEOBRUTALISM_OCTANE` points; see
+[Environment](#environment)).
 Its `/styling` page is the theme generator: pick any colors (or start from
 one of 30 palettes), radius, shadow, font weights and font, see the whole site
 restyle live, and copy the resulting `styles.css`. The generator lives in
@@ -136,8 +137,7 @@ to copy into an app (each preview's Install button lists the components they
 need).
 
 ```sh
-cd site
-topcoat dev            # http://127.0.0.1:3000
+scripts/dev.sh         # `topcoat dev` in site/ under varlock: http://127.0.0.1:3000
 ```
 
 After changing a component, an example or the theme:
@@ -153,6 +153,32 @@ cd site
 cargo build --release --locked
 topcoat asset bundle --release
 ```
+
+## Environment
+
+Local development reads its environment through
+[varlock](https://varlock.dev) (`brew install dmno-dev/tap/varlock`).
+`.env.schema` declares every variable, with its type, default and whether it
+is a secret:
+
+| Variable | Used by | Default |
+|---|---|---|
+| `HOST`, `PORT` | the site's server (`topcoat::start`) and `topcoat dev` | `127.0.0.1`, `3000` |
+| `NEOBRUTALISM_OCTANE` | `scripts/gen_catalog.py` (through `scripts/sync.sh`) | `../neobrutalism-octane` |
+| `VERCEL_OIDC_TOKEN` | nothing here; the Vercel CLI writes it (secret) | unset |
+
+Put local values and secrets in `.env.local` (git-ignored, and the file the
+Vercel CLI writes), never in `.env.schema`. `scripts/dev.sh` and
+`scripts/sync.sh` run through `varlock run`, which validates the variables and
+injects them. To check them yourself:
+
+```sh
+varlock load                  # validate; secrets are redacted
+varlock run -- <command>      # run anything else with them injected
+```
+
+The deployed site doesn't use varlock: the Dockerfile sets `HOST` and `PORT`,
+and `.env*` files stay out of the image.
 
 ## Developing
 

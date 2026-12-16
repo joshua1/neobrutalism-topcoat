@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Refreshes the docs site after a component or example changes:
 # reinstalls every component from the registry (as an app would) and
-# regenerates the docs catalog.
+# regenerates the docs catalog. The catalog generator runs under varlock, so
+# NEOBRUTALISM_OCTANE can be set in .env.local (see .env.schema).
 #
 # Usage: scripts/sync.sh
 set -euo pipefail
@@ -17,4 +18,4 @@ if [ ! -f components.toml ]; then
   mv styles.css.keep styles.css
 fi
 topcoat ui add --all --overwrite --registry neobrutalism
-python3 -I "$ROOT/scripts/gen_catalog.py"
+varlock run --path "$ROOT/" -- python3 -I "$ROOT/scripts/gen_catalog.py"
